@@ -36,8 +36,8 @@ class GraphManager:
         # Add limited inter-cluster edges
         self._add_inter_cluster_edges()
         
-        print(f"✅ Created clustered random graph with {len(self.graph.nodes())} nodes")
-        print(f"🏙️ Districts: {list(self.districts.keys())}")
+        print(f"Created clustered random graph with {len(self.graph.nodes())} nodes")
+        print(f"Districts: {list(self.districts.keys())}")
         
         return self.graph
     
@@ -155,13 +155,13 @@ class GraphManager:
     
     def print_graph_info(self):
         """Print basic graph information"""
-        print(f"📊 Clustered Random Graph Summary:")
-        print(f"   Total nodes: {len(self.graph.nodes())}")
-        print(f"   Total edges: {len(self.graph.edges())}")
-        print(f"   Districts: {len(self.districts)}")
-        print(f"   Average connections per node: {2 * len(self.graph.edges()) / len(self.graph.nodes()):.1f}")
-        
+        print("Clustered Random Graph Summary:")
+        print(f"  Total nodes: {len(self.graph.nodes())}")
+        print(f"  Total edges: {len(self.graph.edges())}")
+        print(f"  Districts: {len(self.districts)}")
+        print(f"  Average connections per node: {2 * len(self.graph.edges()) / len(self.graph.nodes()):.1f}")
+
         if self.districts:
-            print("   District breakdown:")
+            print("  District breakdown:")
             for district, nodes in self.districts.items():
-                print(f"     {district}: {len(nodes)} nodes")
+                print(f"    {district}: {len(nodes)} nodes")

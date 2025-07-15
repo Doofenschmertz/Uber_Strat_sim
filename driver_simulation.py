@@ -65,9 +65,15 @@ class Driver:
             self.is_moving = False
             self.current_path = []
             self.path_index = 0
+            
+            # CRITICAL FIX: Ensure customer reference is maintained
+            if self.current_customer:
+                print(f"Driver {self.id} reached destination - Customer status: {self.current_customer.status}")
+            
             return True  # Journey complete
         
         return False  # Still moving
+
         
     def move_to_node(self, next_node, distance):
         """Move driver to next node and update costs"""
@@ -195,7 +201,7 @@ class ConcurrentDriverVisualization:
                                 pos.update(sub_pos)
                     
                     self.pos = pos
-                    print("✅ Using clustered district-based layout")
+                    print("Using clustered district-based layout")
                     
                 else:
                     # Fallback to community detection
@@ -214,14 +220,14 @@ class ConcurrentDriverVisualization:
                         pos.update(sub_pos)
                     
                     self.pos = pos
-                    print("✅ Using community-based clustered layout")
+                    print("Using community-based clustered layout")
                     
             except Exception as e:
-                print(f"❌ Clustered layout failed ({e}), using Kamada-Kawai layout")
+                print(f"Clustered layout failed ({e}), using Kamada-Kawai layout")
                 try:
                     self.pos = nx.kamada_kawai_layout(G, weight='distance', scale=15, center=(0, 0))
                 except Exception as e2:
-                    print(f"❌ Kamada-Kawai failed ({e2}), using spring layout")
+                    print(f"Kamada-Kawai failed ({e2}), using spring layout")
                     self.pos = nx.spring_layout(G, weight='distance', k=15, iterations=200, scale=10, seed=42)
             
             self.initialized = True

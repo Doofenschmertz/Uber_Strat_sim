@@ -1,13 +1,6 @@
-"""
-Driver Strategy Implementations for Mumbai Ride-Sharing Simulation
-Contains different algorithms for customer selection based on driver strategy
-"""
+
 
 def shortest_path_strategy(driver, available_customers, graph_manager):
-    """
-    Strategy: Select the customer with the shortest pickup distance
-    Minimizes fuel cost and time to reach customer
-    """
     if not available_customers:
         return None
     
@@ -27,10 +20,6 @@ def shortest_path_strategy(driver, available_customers, graph_manager):
 
 
 def highest_profit_strategy(driver, available_customers, graph_manager):
-    """
-    Strategy: Select the customer with the highest profit potential
-    Considers total trip earnings minus fuel costs
-    """
     if not available_customers:
         return None
     
@@ -63,10 +52,6 @@ def highest_profit_strategy(driver, available_customers, graph_manager):
 
 
 def time_efficient_strategy(driver, available_customers, graph_manager):
-    """
-    Strategy: Select the customer with minimum total trip time
-    Optimizes for driver utilization and trip completion rate
-    """
     if not available_customers:
         return None
     
@@ -101,9 +86,6 @@ def time_efficient_strategy(driver, available_customers, graph_manager):
 
 
 def assign_customer_to_driver(driver, available_customers, graph_manager):
-    """
-    Main assignment function that routes to appropriate strategy
-    """
     strategy = driver.strategy
     
     if strategy == 'shortest_path':

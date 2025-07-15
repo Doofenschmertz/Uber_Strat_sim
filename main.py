@@ -22,35 +22,26 @@ class MultiDriverUberSimulation:
         self.initialize_simulation()
         
     def initialize_simulation(self):
-        """Initialize the simulation with random clustered graph and hotspot setup"""
+        """Initialize the simulation with dynamic hotspots"""
         print("\n🌐 Auto-initializing Mumbai Ride-Sharing Simulation...\n")
         
         # Create random clustered graph
         self.graph_mgr.create_random_graph()
         
-        # Set hotspot nodes from the random graph districts
-        south_mumbai_nodes = self.graph_mgr.get_district_nodes("South_Mumbai")[:5]
-        western_suburbs_nodes = self.graph_mgr.get_district_nodes("Western_Suburbs")[:5]
-        
-        # Set hotspot nodes for visualization (red highlighting)
-        self.graph_mgr.hotspot_nodes = set(south_mumbai_nodes + western_suburbs_nodes)
-        
-        # Create hotspot objects for time-based demand
-        from customer import Hotspot
-        
-        office_hotspot = Hotspot("Office Hours", south_mumbai_nodes, 8, 11, 2.5)
-        evening_hotspot = Hotspot("Evening Rush", western_suburbs_nodes, 17, 20, 3.0)
-        
-        # Initialize customer manager with hotspots
+        # Initialize customer manager with migrating hotspots
         self.customer_mgr = CustomerManager(self.graph_mgr)
-        self.customer_mgr.hotspots = [office_hotspot, evening_hotspot]
         
         # Initialize driver manager
         self.driver_mgr = DriverManager(self.graph_mgr)
         
         print(f"✅ Simulation initialized with {len(self.graph_mgr.graph.nodes())} nodes")
         print(f"🏙️ Districts: {list(self.graph_mgr.districts.keys())}")
-        print(f"🔥 Hotspot nodes: {len(self.graph_mgr.hotspot_nodes)}")
+        print(f"🔥 Dynamic hotspots: {len(self.customer_mgr.migrating_hotspots)}")
+        
+        # Print initial hotspot information
+        for hotspot in self.customer_mgr.migrating_hotspots:
+            print(f"   {hotspot.name}: Node {hotspot.center_node} with {len(hotspot.current_nodes)} nodes")
+
 
     def setup_drivers(self):
         """Setup custom and standard drivers"""
@@ -247,7 +238,7 @@ class MultiDriverUberSimulation:
         
         # Initialize simulation clock and timing
         sim_clock = datetime(2025, 1, 1, 0, 0)  # Start at midnight
-        step_minutes = 1  # How much simulated time per loop iteration
+        step_minutes = 10  # How much simulated time per loop iteration
         
         trip_count = 0
         last_customer_spawn = time.time()
@@ -263,7 +254,7 @@ class MultiDriverUberSimulation:
                     print(f"\nSimulation stopped automatically after 5 seconds")
                     break
                 
-                # Advance simulation clock
+                # Advance simulation clock and update hotspots
                 sim_clock += timedelta(minutes=step_minutes)
                 self.customer_mgr.tick(step_minutes)
                 
@@ -278,8 +269,9 @@ class MultiDriverUberSimulation:
                     if waiting_count < self.max_waiting_customers:
                         # Use hotspot-aware customer generation
                         customer = self.customer_mgr.generate_customer()
-                        self.visualization.add_customer(customer)
-                        print(f"Customer {customer.id} spawned at Node {customer.pickup_location} (Time: {sim_clock.strftime('%H:%M')})")
+                        if customer is not None:
+                            self.visualization.add_customer(customer)
+                            print(f"Customer {customer.id} spawned at Node {customer.pickup_location} (Time: {sim_clock.strftime('%H:%M')})")
                     else:
                         # Customer cap reached
                         customers_rejected += 1
