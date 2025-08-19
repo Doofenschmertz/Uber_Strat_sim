@@ -4,11 +4,10 @@ import numpy as np
 
 class GraphManager:
     def __init__(self):
-        self.graph = nx.Graph()  # Undirected graph for two-way streets
+        self.graph = nx.Graph()
         self.districts = {}
         
     def create_random_graph(self, min_nodes=95, max_nodes=100):
-        """Create a random connected graph with clustering strategy"""
         num_nodes = random.randint(min_nodes, max_nodes)
         
         # Clear any existing graph
@@ -25,12 +24,7 @@ class GraphManager:
         nodes = list(self.graph.nodes())
         random.shuffle(nodes)
         
-        # Create minimum spanning tree to ensure connectivity
-        # for i in range(len(nodes) - 1):
-        #     distance = round(random.uniform(1.0, 5.0), 2)
-        #     self.graph.add_edge(nodes[i], nodes[i + 1], distance=distance)
-        
-        # Add intra-cluster edges (dense within clusters)
+
         self._add_intra_cluster_edges()
         
         # Add limited inter-cluster edges
@@ -42,8 +36,6 @@ class GraphManager:
         return self.graph
     
     def _create_node_clusters(self, num_nodes):
-        """Create district clusters for visualization"""
-        # Distribute nodes across 5 districts
         nodes = list(range(1, num_nodes + 1))
         random.shuffle(nodes)
         
@@ -74,10 +66,9 @@ class GraphManager:
         hotspot_districts = ["South_Mumbai", "Western_Suburbs"]
         self.hotspot_nodes = set()
         for district in hotspot_districts:
-            self.hotspot_nodes.update(self.districts[district][:5])  # First 5 nodes of each district
+            self.hotspot_nodes.update(self.districts[district][:5])
     
     def _add_intra_cluster_edges(self):
-        """Add dense connections within each cluster"""
         for district, nodes in self.districts.items():
             # Add more connections within each cluster
             for node in nodes:
@@ -94,7 +85,6 @@ class GraphManager:
                         self.graph.add_edge(node, target, distance=distance)
     
     def _add_inter_cluster_edges(self):
-        """Add 1-2 connections between each pair of clusters"""
         from itertools import combinations
         
         district_names = list(self.districts.keys())
@@ -108,7 +98,7 @@ class GraphManager:
                 num_connections = random.randint(0, 2)
                 
                 connections_added = 0
-                max_attempts = 10  # Prevent infinite loops
+                max_attempts = 10
                 attempts = 0
                 
                 while connections_added < num_connections and attempts < max_attempts:
@@ -124,7 +114,6 @@ class GraphManager:
                     attempts += 1
 
     def get_shortest_path(self, start, end):
-        """Find shortest path using Dijkstra's algorithm"""
         try:
             path = nx.shortest_path(self.graph, start, end, weight='distance')
             total_distance = nx.shortest_path_length(self.graph, start, end, weight='distance')
@@ -133,28 +122,23 @@ class GraphManager:
             return None, float('inf')
     
     def get_random_node(self):
-        """Get a random node from the graph"""
         return random.choice(list(self.graph.nodes()))
     
     def get_edge_distance(self, node1, node2):
-        """Get distance between two connected nodes"""
         if self.graph.has_edge(node1, node2):
             return self.graph[node1][node2]['distance']
         return None
     
     def get_node_district(self, node):
-        """Get the district for a given node"""
         for district, nodes in self.districts.items():
             if node in nodes:
                 return district
         return "Unknown"
     
     def get_district_nodes(self, district):
-        """Get all nodes in a specific district"""
         return self.districts.get(district, [])
     
     def print_graph_info(self):
-        """Print basic graph information"""
         print("Clustered Random Graph Summary:")
         print(f"  Total nodes: {len(self.graph.nodes())}")
         print(f"  Total edges: {len(self.graph.edges())}")

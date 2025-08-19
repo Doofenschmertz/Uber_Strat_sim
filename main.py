@@ -15,37 +15,34 @@ class MultiDriverUberSimulation:
         self.driver_mgr = None
         self.visualization = None
         self.simulation_speed = 1.0
-        self.customer_spawn_rate = 2.0  # Related to simulation speed
-        self.max_waiting_customers = 15  # Fixed default
+        self.customer_spawn_rate = 2.0
+        self.max_waiting_customers = 15
         
-        # Auto-initialize simulation
+
         self.initialize_simulation()
         
     def initialize_simulation(self):
-        """Initialize the simulation with dynamic hotspots"""
         print("\n🌐 Auto-initializing Mumbai Ride-Sharing Simulation...\n")
         
-        # Create random clustered graph
+
         self.graph_mgr.create_random_graph()
         
-        # Initialize customer manager with migrating hotspots
+
         self.customer_mgr = CustomerManager(self.graph_mgr)
         
-        # Initialize driver manager
+
         self.driver_mgr = DriverManager(self.graph_mgr)
         
         print(f"✅ Simulation initialized with {len(self.graph_mgr.graph.nodes())} nodes")
         print(f"🏙️ Districts: {list(self.graph_mgr.districts.keys())}")
         print(f"🔥 Dynamic hotspots: {len(self.customer_mgr.migrating_hotspots)}")
         
-        # Print initial hotspot information
+
         for hotspot in self.customer_mgr.migrating_hotspots:
             print(f"   {hotspot.name}: Node {hotspot.center_node} with {len(hotspot.current_nodes)} nodes")
 
 
     def setup_drivers(self):
-        """Setup custom and standard drivers"""
-        # Get number of drivers
         try:
             total_drivers = int(input("Enter total number of drivers (2-10): "))
             if total_drivers < 2 or total_drivers > 10:
@@ -55,10 +52,10 @@ class MultiDriverUberSimulation:
             print("Invalid input. Using default: 3 drivers")
             total_drivers = 3
         
-        # Setup custom driver (user's driver)
+
         print(f"\nSetting up YOUR custom driver:")
         
-        # Custom driver district selection
+
         available_districts = list(self.graph_mgr.districts.keys())
         print("\nAvailable districts:")
         for i, district in enumerate(available_districts, 1):
@@ -70,27 +67,24 @@ class MultiDriverUberSimulation:
             district_choice = int(input("Select starting district (1-5): "))
             if 1 <= district_choice <= len(available_districts):
                 selected_district = available_districts[district_choice - 1]
-                # Pick a random node from the selected district
                 district_nodes = self.graph_mgr.get_district_nodes(selected_district)
                 custom_position = random.choice(district_nodes)
                 district_display = selected_district.replace('_', ' ').title()
                 print(f"Selected {district_display} - spawning at Node {custom_position}")
             else:
-                # Default to random district
                 selected_district = random.choice(available_districts)
                 district_nodes = self.graph_mgr.get_district_nodes(selected_district)
                 custom_position = random.choice(district_nodes)
                 district_display = selected_district.replace('_', ' ').title()
                 print(f"Invalid choice. Using {district_display} - spawning at Node {custom_position}")
         except ValueError:
-            # Default to random district
             selected_district = random.choice(available_districts)
             district_nodes = self.graph_mgr.get_district_nodes(selected_district)
             custom_position = random.choice(district_nodes)
             district_display = selected_district.replace('_', ' ').title()
             print(f"Invalid input. Using {district_display} - spawning at Node {custom_position}")
         
-        # Custom driver vehicle
+
         vehicles = ['conventional', 'hybrid', 'electric']
         print("\nVehicle options:")
         for i, vehicle in enumerate(vehicles, 1):
@@ -103,7 +97,7 @@ class MultiDriverUberSimulation:
             custom_vehicle = 'hybrid'
             print("Invalid choice. Using hybrid.")
         
-        # Custom driver strategy
+
         strategies = ['shortest_path', 'fastest_route', 'most_profitable']
         print("\nStrategy options:")
         for i, strategy in enumerate(strategies, 1):
@@ -116,16 +110,16 @@ class MultiDriverUberSimulation:
             custom_strategy = 'shortest_path'
             print("Invalid choice. Using shortest path.")
         
-        # Add custom driver
+
         custom_driver = self.driver_mgr.add_custom_driver(
             custom_position, custom_vehicle, custom_strategy
         )
         
-        # Add standard drivers
+
         standard_count = total_drivers - 1
         self.driver_mgr.add_standard_drivers(standard_count)
         
-        # Create concurrent visualization
+
         self.visualization = ConcurrentDriverVisualization(
             self.graph_mgr, self.driver_mgr, self.simulation_speed
         )
@@ -146,7 +140,6 @@ class MultiDriverUberSimulation:
         print("5. Exit")
     
     def set_simulation_pace(self):
-        """Set both simulation speed and customer spawn rate together"""
         print(f"\nCurrent pace: {self._get_pace_description()}")
         print("Simulation Pace Options:")
         print("1. Very Fast (Quick animation, frequent customers)")
@@ -155,13 +148,13 @@ class MultiDriverUberSimulation:
         print("4. Slow (Detailed animation, fewer customers)")
         print("5. Very Slow (Step-by-step, sparse customers)")
         
-        # Define pace settings: (simulation_speed, customer_spawn_rate)
+
         pace_settings = {
-            '1': (0.3, 0.5),   # Very Fast
-            '2': (0.7, 1.0),   # Fast
-            '3': (1.0, 2.0),   # Normal
-            '4': (1.5, 3.0),   # Slow
-            '5': (2.5, 5.0)    # Very Slow
+            '1': (0.3, 0.5),
+            '2': (0.7, 1.0),
+            '3': (1.0, 2.0),
+            '4': (1.5, 3.0),
+            '5': (2.5, 5.0)
         }
         
         choice = input("Select pace (1-5): ")
@@ -175,7 +168,6 @@ class MultiDriverUberSimulation:
             print("Invalid choice.")
     
     def _get_pace_description(self):
-        """Get description of current pace"""
         if self.simulation_speed <= 0.5:
             return "Very Fast"
         elif self.simulation_speed <= 1.0:
@@ -186,7 +178,6 @@ class MultiDriverUberSimulation:
             return "Very Slow"
 
     def show_detailed_driver_statistics(self):
-        """Display detailed driver statistics including profit analysis"""
         if not self.driver_mgr:
             print("No drivers to show!")
             return
@@ -212,7 +203,7 @@ class MultiDriverUberSimulation:
             print(f"  Profit per Trip: ${stats['profit_per_trip']:.2f}")
             print(f"  Profit per Mile: ${stats['profit_per_mile']:.2f}")
             
-            # Vehicle efficiency analysis
+
             if stats['total_distance'] > 0:
                 fuel_efficiency = stats['total_costs'] / stats['total_distance']
                 print(f"  Fuel Cost per Mile: ${fuel_efficiency:.2f}")
@@ -222,7 +213,6 @@ class MultiDriverUberSimulation:
         print(f"  Active Drivers: {len(self.driver_mgr.drivers)}")
     
     def run_concurrent_simulation(self):
-        """Run truly concurrent multi-driver simulation with time-based hotspots"""
         if not self.driver_mgr or not self.visualization:
             print("Please setup drivers first!")
             return
@@ -236,9 +226,8 @@ class MultiDriverUberSimulation:
         print(f"Pace: {self._get_pace_description()}")
         print(f"Customer cap: {self.max_waiting_customers} waiting customers max")
         
-        # Initialize simulation clock and timing
-        sim_clock = datetime(2025, 1, 1, 0, 0)  # Start at midnight
-        step_minutes = 10  # How much simulated time per loop iteration
+        sim_clock = datetime(2025, 1, 1, 0, 0)
+        step_minutes = 10
         
         trip_count = 0
         last_customer_spawn = time.time()
@@ -249,51 +238,49 @@ class MultiDriverUberSimulation:
             while True:
                 current_time = time.time()
                 
-                # Check if 5 seconds have passed
+
                 if current_time - start_time >= 60.0:
                     print(f"\nSimulation stopped automatically after 5 seconds")
                     break
                 
-                # Advance simulation clock and update hotspots
+
                 sim_clock += timedelta(minutes=step_minutes)
                 self.customer_mgr.tick(step_minutes)
                 
-                # Count current waiting customers
+
                 waiting_customers = [c for c in self.visualization.active_customers if c.status == 'waiting']
                 waiting_count = len(waiting_customers)
                 
-                # Spawn new customer with hotspot-based weighting
+
                 if current_time - last_customer_spawn >= self.customer_spawn_rate:
                     
-                    # Check if we're under the customer cap
+
                     if waiting_count < self.max_waiting_customers:
-                        # Use hotspot-aware customer generation
+
                         customer = self.customer_mgr.generate_customer()
                         if customer is not None:
                             self.visualization.add_customer(customer)
                             print(f"Customer {customer.id} spawned at Node {customer.pickup_location} (Time: {sim_clock.strftime('%H:%M')})")
                     else:
-                        # Customer cap reached
                         customers_rejected += 1
                         print(f"Customer spawn blocked - cap reached ({waiting_count}/{self.max_waiting_customers})")
                     
                     last_customer_spawn = current_time
                 
-                # Process assignments and update all drivers SIMULTANEOUSLY
+
                 self.visualization.process_assignments()
                 completed_trips = self.visualization.update_all_drivers()
                 trip_count += completed_trips
                 
-                # Update visualization with simulation time
+
                 self.visualization.draw_current_state(sim_clock.strftime("%H:%M"))
                 
-                # Small delay for smooth animation
+
                 time.sleep(0.1)
                 
         except KeyboardInterrupt:
             print(f"\n\nSimulation stopped by user (Ctrl+C)")
         finally:
-            # Final statistics
             waiting_customers = [c for c in self.visualization.active_customers if c.status == 'waiting']
             moving_drivers = sum(1 for d in self.driver_mgr.drivers if getattr(d, 'is_moving', False))
             
@@ -307,7 +294,6 @@ class MultiDriverUberSimulation:
             self.show_detailed_driver_statistics()
 
     def run(self):
-        """Main application loop"""
         while True:
             self.show_menu()
             choice = input("\nEnter choice (1-5): ")

@@ -13,7 +13,7 @@ class Driver:
         self.vehicle = vehicle
         self.strategy = strategy
         self.is_custom = is_custom
-        self.status = 'idle'  # idle, moving_to_customer, with_customer
+        self.status = 'idle'
         self.current_customer = None
         self.total_distance = 0
         self.total_earnings = 0
@@ -26,7 +26,6 @@ class Driver:
         self.is_moving = False
         
     def start_journey(self, destination, graph_manager, customer=None):
-        """Start a journey to destination"""
         path, distance = graph_manager.get_shortest_path(self.current_position, destination)
         if path:
             self.current_path = path
@@ -38,7 +37,6 @@ class Driver:
         return path is not None
     
     def update_position(self, graph_manager):
-        """Update driver position by one step if moving"""
         if not self.is_moving or self.path_index >= len(self.current_path) - 1:
             return False
             
@@ -70,13 +68,12 @@ class Driver:
             if self.current_customer:
                 print(f"Driver {self.id} reached destination - Customer status: {self.current_customer.status}")
             
-            return True  # Journey complete
+            return True
         
-        return False  # Still moving
+        return False
 
         
     def move_to_node(self, next_node, distance):
-        """Move driver to next node and update costs"""
         print(f"Driver {self.id} moving from Node {self.current_position} -> Node {next_node} (Distance: {distance:.2f})")
         self.current_position = next_node
         self.total_distance += distance
@@ -88,14 +85,13 @@ class Driver:
         
         # Earnings are only counted when customer is in car (with_customer)
         if self.status == 'with_customer':
-            earnings = distance * 2.00  # $2.00 per mile
+            earnings = distance * 2.00
             self.total_earnings += earnings
             print(f"    Earnings for this edge: ${earnings:.2f}")
         else:
             print("    No earnings (no customer in car)")
         
     def pickup_customer(self, customer):
-        """Pick up a customer"""
         self.current_customer = customer
         self.status = 'with_customer'
         customer.status = 'picked_up'
@@ -103,7 +99,6 @@ class Driver:
         print(f"Driver {self.id} picked up Customer {customer.id} at Node {customer.pickup_location}")
         
     def drop_off_customer(self):
-        """Drop off current customer and calculate profit"""
         if self.current_customer:
             self.current_customer.status = 'delivered'
             print(f"Driver {self.id} delivered Customer {self.current_customer.id} to Node {self.current_customer.destination}")
@@ -125,7 +120,6 @@ class Driver:
             print(f"    Net profit so far: ${net_profit:.2f}")
             
     def get_profit_stats(self):
-        """Get detailed profit statistics"""
         net_profit = self.total_earnings - self.total_costs
         profit_per_trip = net_profit / self.completed_trips if self.completed_trips > 0 else 0
         profit_per_mile = net_profit / self.total_distance if self.total_distance > 0 else 0
@@ -150,10 +144,9 @@ class ConcurrentDriverVisualization:
         self.speed = speed
         self.initialized = False
         self.active_customers = []
-        self.pending_assignments = deque()  # Queue for customer assignments
+        self.pending_assignments = deque()
     
     def reset_visualization(self):
-        """Reset visualization for restart"""
         if self.fig:
             plt.close(self.fig)
         self.fig = None
@@ -165,7 +158,6 @@ class ConcurrentDriverVisualization:
         print("Visualization reset for restart")
 
     def setup_visualization(self):
-        """Initialize visualization with clustered random graph layout"""
         if not self.initialized:
             plt.ion()
             self.fig, self.ax = plt.subplots(figsize=(12, 8))
@@ -173,9 +165,7 @@ class ConcurrentDriverVisualization:
             G = self.graph_manager.graph
             
             try:
-                # Use district-based positioning for clustered layout
                 if hasattr(self.graph_manager, 'districts') and self.graph_manager.districts:
-                    # Define positions for each district
                     district_positions = {
                     "Island_City": (0, 0),          # Origin point (southernmost)
                     "South_Mumbai": (-1, 1),        # Southwest of Island City
@@ -204,7 +194,6 @@ class ConcurrentDriverVisualization:
                     print("Using clustered district-based layout")
                     
                 else:
-                    # Fallback to community detection
                     communities = list(nx.community.greedy_modularity_communities(G))
                     
                     # Create supergraph of communities
@@ -234,21 +223,17 @@ class ConcurrentDriverVisualization:
 
 
     def set_speed(self, speed):
-        """Update simulation speed"""
         self.speed = speed
     
     def add_customer(self, customer):
-        """Add customer and queue for assignment"""
         self.active_customers.append(customer)
         self.pending_assignments.append(customer)
     
     def remove_customer(self, customer):
-        """Remove customer from active customers list"""
         if customer in self.active_customers:
             self.active_customers.remove(customer)
     
     def process_assignments(self):
-        """Process pending customer assignments using driver strategies"""
         if not self.pending_assignments:
             return
         
@@ -272,12 +257,10 @@ class ConcurrentDriverVisualization:
                 if success:
                     print(f"Driver {driver.id} ({driver.strategy}) assigned to Customer {customer.id}")
                 else:
-                    # Re-add to queue if assignment failed
                     self.pending_assignments.append(customer)
 
     
     def update_all_drivers(self):
-        """Update all drivers simultaneously"""
         completed_journeys = []
         completed_trips = 0
         
@@ -291,12 +274,10 @@ class ConcurrentDriverVisualization:
         for driver in completed_journeys:
             if driver.current_customer:
                 if driver.current_customer.status == 'waiting':
-                    # Just picked up customer
                     driver.pickup_customer(driver.current_customer)
                     # Start journey to destination
                     driver.start_journey(driver.current_customer.destination, self.graph_manager, driver.current_customer)
                 else:
-                    # Just delivered customer
                     driver.drop_off_customer()
                     self.remove_customer(driver.current_customer)
                     driver.current_customer = None
@@ -306,7 +287,6 @@ class ConcurrentDriverVisualization:
         return completed_trips
     
     def draw_current_state(self, sim_clock: str):
-        """Draw current state with cluster outlines, statistics, and simulation time"""
         if not self.initialized:
             self.setup_visualization()
             
@@ -369,7 +349,6 @@ class ConcurrentDriverVisualization:
         nx.draw_networkx_labels(G, self.pos, labels, font_size=8, font_weight='bold', ax=self.ax)
         
         # 7. Create legend with all statistics
-        # 7. Create legend with all statistics
         legend_elements = [
             plt.Line2D([0], [0], marker='o', color='w', markerfacecolor='#000000', markersize=10, label='Driver'),
             plt.Line2D([0], [0], marker='o', color='w', markerfacecolor='green', markersize=10, label='Customer (Waiting)'),
@@ -396,7 +375,6 @@ class ConcurrentDriverVisualization:
 
     
     def simulate_driver_pickup(self, driver, customer):
-        """Simulate a specific driver picking up a customer"""
         print(f"\nDriver {driver.id} assigned to Customer {customer.id}")
         print(f"Driver {driver.id} at Node {driver.current_position}")
         print(f"Customer {customer.id} at Node {customer.pickup_location}")
@@ -430,7 +408,6 @@ class ConcurrentDriverVisualization:
         return True
         
     def simulate_driver_delivery(self, driver):
-        """Simulate a driver delivering their customer"""
         if not driver.current_customer:
             return False
         
@@ -465,7 +442,6 @@ class ConcurrentDriverVisualization:
         return True
     
     def close_visualization(self):
-        """Close the visualization window"""
         plt.ioff()
         if self.fig:
             plt.close(self.fig)

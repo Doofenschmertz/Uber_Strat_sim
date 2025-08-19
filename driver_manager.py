@@ -11,7 +11,6 @@ class DriverManager:
         self.driver_counter = 1
         
     def add_custom_driver(self, starting_position, vehicle_type, strategy):
-        """Add user's custom driver"""
         vehicle = VehicleFactory.create_vehicle(vehicle_type)
         driver = Driver(self.driver_counter, starting_position, vehicle, strategy, is_custom=True)
         self.drivers.append(driver)
@@ -19,7 +18,6 @@ class DriverManager:
         return driver
     
     def add_standard_drivers(self, count, default_vehicle='hybrid', default_strategy='shortest_path'):
-        """Add standard drivers with default settings"""
         for _ in range(count):
             starting_position = self.graph_manager.get_random_node()
             vehicle = VehicleFactory.create_vehicle(default_vehicle)
@@ -28,7 +26,6 @@ class DriverManager:
             self.driver_counter += 1
     
     def get_closest_available_driver(self, customer_location):
-        """Find the closest idle driver to a customer (legacy method)"""
         available_drivers = [d for d in self.drivers if d.status == 'idle']
         
         if not available_drivers:
@@ -51,10 +48,6 @@ class DriverManager:
         return closest_driver
     
     def get_best_driver_for_customer(self, customer, available_drivers):
-        """
-        NEW: Get the best driver for a customer based on driver strategies
-        Instead of finding closest driver to customer, find best customer for each driver
-        """
         best_driver = None
         best_score = float('-inf')
         
@@ -72,17 +65,14 @@ class DriverManager:
         return best_driver
     
     def _calculate_driver_score(self, driver, customer):
-        """Calculate how much a driver 'wants' this customer based on their strategy"""
         try:
             if driver.strategy == 'shortest_path':
-                # Higher score for shorter distances (negative distance for max comparison)
                 _, distance = self.graph_manager.get_shortest_path(
                     driver.current_position, customer.pickup_location
                 )
                 return -distance
                 
             elif driver.strategy == 'most_profitable':
-                # Calculate profit for this customer
                 pickup_path, pickup_distance = self.graph_manager.get_shortest_path(
                     driver.current_position, customer.pickup_location
                 )
@@ -95,7 +85,6 @@ class DriverManager:
                 return profit
                 
             elif driver.strategy == 'fastest_route':
-                # Higher score for faster trips (negative time)
                 pickup_path, pickup_distance = self.graph_manager.get_shortest_path(
                     driver.current_position, customer.pickup_location
                 )
@@ -103,7 +92,7 @@ class DriverManager:
                     customer.pickup_location, customer.destination
                 )
                 total_distance = pickup_distance + delivery_distance
-                total_time = total_distance / 30  # 30 km/h average speed
+                total_time = total_distance / 30
                 return -total_time
                 
         except Exception as e:
@@ -113,10 +102,6 @@ class DriverManager:
         return 0
     
     def assign_customers_to_drivers(self, available_customers):
-        """
-        NEW: Assign customers to drivers based on their individual strategies
-        Returns a dictionary mapping driver_id to assigned customer
-        """
         assignments = {}
         remaining_customers = available_customers.copy()
         idle_drivers = [d for d in self.drivers if d.status == 'idle']
@@ -136,7 +121,6 @@ class DriverManager:
         return assignments
     
     def get_driver_stats(self):
-        """Get statistics for all drivers"""
         stats = []
         for driver in self.drivers:
             stats.append({
@@ -152,9 +136,7 @@ class DriverManager:
         return stats
     
     def get_idle_drivers(self):
-        """Get list of idle drivers"""
         return [d for d in self.drivers if d.status == 'idle']
     
     def get_busy_drivers(self):
-        """Get list of busy drivers"""
         return [d for d in self.drivers if d.status != 'idle']
